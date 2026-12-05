@@ -1,0 +1,47 @@
+name: Build PlotSquared
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Restore PlotSquared core source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s core.zip
+          if unzip -Z1 core.zip | grep -q '^Core/'; then
+            unzip -oq core.zip -d .
+          else
+            mkdir -p Core
+            unzip -oq core.zip -d Core
+          fi
+          test -d Core/src/main/java
+
+      - name: Build and test
+        run: ./gradlew --no-daemon -Pskip.signing=true test :plotsquared-bukkit:shadowJar
+
+      - name: Upload Bukkit plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: plotsquared-bukkit-7.6.1
+          path: Bukkit/build/libs/plotsquared-bukkit-7.6.1.jar
+          if-no-files-found: error
+          retention-days: 30
