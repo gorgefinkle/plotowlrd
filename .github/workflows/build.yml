@@ -36,7 +36,7 @@ jobs:
           test -d Core/src/main/java
 
       - name: Build and test
-        run: ./gradlew --no-daemon -Pskip.signing=true test :plotsquared-bukkit:shadowJar
+        run: bash ./gradlew --no-daemon -Pskip.signing=true test :plotsquared-bukkit:shadowJar
 
       - name: Upload Bukkit plugin
         uses: actions/upload-artifact@v4
